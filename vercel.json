@@ -6,7 +6,7 @@
       "framework": "express",
       "functions": {
         "app.js": {
-          "includeFiles": ["public/**"]
+          "includeFiles": "public/**"
         }
       }
     }
