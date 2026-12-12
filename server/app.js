@@ -286,9 +286,10 @@ app.use((err, req, res, next) => {
 });
 
 // Start server
-// Vercel 注入 process.env.PORT；本地开发回退到配置文件端口
+// Vercel Functions only consume the exported app; starting a listener there is
+// unnecessary. Locally the listener serves the app on PORT.
 const PORT = process.env.PORT || config.server.port;
-const server = app.listen(PORT, () => {
+const server = process.env.VERCEL ? null : app.listen(PORT, () => {
   logger.info(`Server running on port ${PORT}`);
   logger.info(`Environment: ${config.server.nodeEnv}`);
   logger.info(`API version: ${config.server.apiVersion}`);
@@ -302,7 +303,7 @@ const server = app.listen(PORT, () => {
 });
 
 // Handle graceful shutdown
-process.on('SIGTERM', () => {
+if (server) process.on('SIGTERM', () => {
   logger.info('SIGTERM received, shutting down gracefully');
   server.close(() => {
     logger.info('Server closed');
@@ -318,7 +319,7 @@ process.on('SIGTERM', () => {
   });
 });
 
-process.on('SIGINT', () => {
+if (server) process.on('SIGINT', () => {
   logger.info('SIGINT received, shutting down gracefully');
   server.close(() => {
     logger.info('Server closed');
