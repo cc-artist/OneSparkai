@@ -60,9 +60,17 @@ app.use('/uploads', (req, res, next) => {
   next();
 }, express.static(uploadsDir));
 
-// Serve the frontend. On Vercel the public/ directory is served by the CDN,
-// this line keeps `node app.js` usable for local development.
-app.use(express.static(path.join(__dirname, 'public')));
+const publicDir = path.join(__dirname, 'public');
+
+// Serve the frontend. Locally express.static handles it; on Vercel
+// express.static is ignored, so the explicit routes below guarantee the
+// pages are still reachable through the function.
+app.use(express.static(publicDir));
+
+app.get('/', (req, res) => res.sendFile(path.join(publicDir, 'index.html')));
+app.get('/index.html', (req, res) => res.sendFile(path.join(publicDir, 'index.html')));
+app.get('/admin.html', (req, res) => res.sendFile(path.join(publicDir, 'admin.html')));
+app.get('/styles.css', (req, res) => res.sendFile(path.join(publicDir, 'styles.css')));
 
 // Connect to MongoDB (skip when no URI is configured, e.g. preview deployments)
 if (config.db.mongodbUri) {
@@ -78,8 +86,8 @@ if (config.db.mongodbUri) {
   logger.warn('MONGODB_URI is not configured, skipping MongoDB connection');
 }
 
-// Root route - redirect to API docs or return API info
-app.get('/', (req, res) => {
+// API info route
+app.get('/api-info', (req, res) => {
   res.status(200).json({
     message: 'Welcome to One Spark API',
     status: 'ok',

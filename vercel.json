@@ -3,7 +3,12 @@
   "services": {
     "app": {
       "root": "server/",
-      "framework": "express"
+      "framework": "express",
+      "functions": {
+        "app.js": {
+          "includeFiles": ["public/**"]
+        }
+      }
     }
   },
   "rewrites": [
