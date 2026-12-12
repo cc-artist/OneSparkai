@@ -9,6 +9,11 @@ const logger = require('./config/logger');
 // Create Express app
 const app = express();
 
+// Vercel (and other proxies) terminate TLS in front of the function, so the
+// client IP arrives via X-Forwarded-For. Without this, express-rate-limit
+// rejects requests with ERR_ERL_UNEXPECTED_X_FORWARDED_FOR.
+app.set('trust proxy', 1);
+
 // Enable CORS
 app.use(cors({
   origin: config.cors.origin
@@ -55,15 +60,23 @@ app.use('/uploads', (req, res, next) => {
   next();
 }, express.static(uploadsDir));
 
-// Connect to MongoDB
-mongoose.connect(config.db.mongodbUri)
-  .then(() => {
-    logger.info('Connected to MongoDB');
-  })
-  .catch((error) => {
-    logger.warn('Failed to connect to MongoDB:', error);
-    logger.warn('Server will continue running without database connection for demonstration purposes');
-  });
+// Serve the frontend. On Vercel the public/ directory is served by the CDN,
+// this line keeps `node app.js` usable for local development.
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Connect to MongoDB (skip when no URI is configured, e.g. preview deployments)
+if (config.db.mongodbUri) {
+  mongoose.connect(config.db.mongodbUri)
+    .then(() => {
+      logger.info('Connected to MongoDB');
+    })
+    .catch((error) => {
+      logger.warn('Failed to connect to MongoDB:', error);
+      logger.warn('Server will continue running without database connection for demonstration purposes');
+    });
+} else {
+  logger.warn('MONGODB_URI is not configured, skipping MongoDB connection');
+}
 
 // Root route - redirect to API docs or return API info
 app.get('/', (req, res) => {

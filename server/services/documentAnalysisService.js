@@ -31,7 +31,19 @@ const stopwords = [
 ];
 
 // Import nodejieba for Chinese word segmentation and keyword extraction (fallback)
-const nodejieba = require('nodejieba');
+// nodejieba is a native module and is not available on every deployment target
+// (e.g. Vercel Functions), so load it optionally and degrade gracefully.
+let nodejieba;
+try {
+  nodejieba = require('nodejieba');
+} catch (error) {
+  logger.warn(`nodejieba 不可用，中文分词将使用降级实现: ${error.message}`);
+  nodejieba = {
+    extract: () => [],
+    tag: () => [],
+    cut: (text) => String(text || '').split(/[\s,，。；;、]+/).filter(Boolean)
+  };
+}
 
 // Enhanced approach for document analysis using professional NLP libraries
 class DocumentAnalysisService {

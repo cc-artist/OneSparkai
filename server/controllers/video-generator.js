@@ -1,5 +1,5 @@
 const logger = require('../config/logger');
-const { v4: uuidv4 } = require('uuid');
+const { randomUUID: uuidv4 } = require('crypto');
 const videoGeneratorManager = require('../services/videoGeneratorManager');
 const path = require('path');
 const fs = require('fs');

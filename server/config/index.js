@@ -226,6 +226,10 @@ if (IS_PRODUCTION) {
   
   const missingConfigs = requiredConfigs.filter(config => !config.value);
   
+  // Serverless deployments (Vercel) must not terminate the process, otherwise
+  // every request fails with an invocation error. Only exit for long-running servers.
+  const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+
   if (missingConfigs.length > 0) {
     logger.error('Missing required configuration for production environment:', {
       missing: missingConfigs.map(config => ({
@@ -234,7 +238,7 @@ if (IS_PRODUCTION) {
       }))
     });
     
-    if (process.env.EXIT_ON_MISSING_CONFIG === 'true' || process.env.EXIT_ON_MISSING_CONFIG === undefined) {
+    if (!isServerless && process.env.EXIT_ON_MISSING_CONFIG === 'true') {
       process.exit(1);
     }
   }

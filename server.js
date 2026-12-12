@@ -2,10 +2,17 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
+// 前端静态文件目录（Vercel 上由 Express 服务的 public/ 目录托管）
+const ROOT_DIR = path.join(__dirname, 'server', 'public');
+
 const server = http.createServer((req, res) => {
-  let filePath = '.' + req.url;
-  if (filePath === './') {
-    filePath = './index.html';
+  const requestPath = decodeURIComponent(req.url.split('?')[0]);
+  let filePath = path.join(ROOT_DIR, requestPath === '/' ? 'index.html' : requestPath);
+
+  if (!filePath.startsWith(ROOT_DIR)) {
+    res.writeHead(403);
+    res.end('Forbidden');
+    return;
   }
 
   const extname = String(path.extname(filePath)).toLowerCase();

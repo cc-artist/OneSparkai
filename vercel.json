@@ -2,33 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
     "app": {
-      "root": ".",
-      "runtime": "node",
-      "entrypoint": "server.js",
-      "installCommand": "echo static-no-install"
-    },
-    "server": {
-      "root": "server",
+      "root": "server/",
       "framework": "express"
     }
   },
   "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": { "service": "server" }
-    },
-    {
-      "source": "/health",
-      "destination": { "service": "server" }
-    },
-    {
-      "source": "/api-docs(.*)",
-      "destination": { "service": "server" }
-    },
-    {
-      "source": "/uploads/(.*)",
-      "destination": { "service": "server" }
-    },
     {
       "source": "/(.*)",
       "destination": { "service": "app" }
